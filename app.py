@@ -18,6 +18,7 @@ class MainWindow(ctk.CTk):
 
         self.title("Audio Transcription Studio")
         self.after(0, lambda: self.wm_state("zoomed"))
+        self.minsize(800, 500)
 
         self.audio_path = None
 
@@ -74,18 +75,18 @@ class MainWindow(ctk.CTk):
         )
         self.btn_transcribe.pack(pady=10)
 
-        self.progress = ctk.CTkProgressBar(self, width=500, mode="indeterminate")
-
-        self.progress.pack(pady=10)
-        self.progress.pack_forget()
-
         self.status_label = ctk.CTkLabel(self, text="")
 
-        self.status_label.pack(pady=5)
+        self.status_label.pack()
 
         self.waveform_label = ctk.CTkLabel(self, text="")
 
-        self.waveform_label.pack(padx=20, pady=20, fill="both", expand=True)
+        self.waveform_label.pack()
+
+        self.progress = ctk.CTkProgressBar(self, width=300, mode="indeterminate")
+
+        self.progress.pack()
+        self.progress.pack_forget()
 
     def select_audio(self):
 
