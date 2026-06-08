@@ -1,0 +1,7 @@
+customtkinter
+openai-whisper
+matplotlib
+librosa
+soundfile
+pillow
+numpy
