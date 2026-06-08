@@ -1,8 +1,9 @@
+import textwrap
 import threading
 import time
 from pathlib import Path
 from tkinter import filedialog, messagebox
-import textwrap
+
 import customtkinter as ctk
 import librosa
 from PIL import Image
@@ -23,6 +24,14 @@ class MainWindow(ctk.CTk):
         self.audio_path = None
 
         self.create_widgets()
+
+    def format_estimate(self, seconds):
+
+        if seconds >= 60:
+            minutes = round(seconds / 60, 1)
+            return f"~{minutes} min"
+
+        return f"~{int(seconds)} s"
 
     def get_output_dir(self):
 
@@ -108,7 +117,9 @@ class MainWindow(ctk.CTk):
 
         estimated_time = max(1, int(duration / 120))
 
-        self.status_label.configure(text=f"Generating waveform... (~{estimated_time}s)")
+        self.status_label.configure(
+            text=f"Generating waveform... ({self.format_estimate(estimated_time)})"
+        )
 
         self.progress.pack(pady=10)
         self.progress.start()
@@ -174,7 +185,9 @@ class MainWindow(ctk.CTk):
 
         estimate = int(duration * factors.get(model, 1))
 
-        self.status_label.configure(text=f"Transcribing... (~{estimate}s)")
+        self.status_label.configure(
+            text=f"Transcribing... ({self.format_estimate(estimate)})"
+        )
 
         self.btn_transcribe.configure(state="disabled")
 
