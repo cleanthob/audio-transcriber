@@ -1,7 +1,10 @@
 import threading
+import time
+from pathlib import Path
 from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
+import librosa
 from PIL import Image
 
 from services.audio_service import AudioService
@@ -20,6 +23,16 @@ class MainWindow(ctk.CTk):
 
         self.create_widgets()
 
+    def get_output_dir(self):
+
+        audio_name = Path(self.audio_path).stem
+
+        output_dir = Path("outputs") / audio_name
+
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        return output_dir
+
     def create_widgets(self):
 
         title = ctk.CTkLabel(
@@ -32,7 +45,9 @@ class MainWindow(ctk.CTk):
         )
         self.btn_select.pack(pady=10)
 
-        self.lbl_file = ctk.CTkLabel(self, text="No audio selected")
+        self.lbl_file = ctk.CTkLabel(
+            self, text="No audio selected", wraplength=1000, justify="left"
+        )
         self.lbl_file.pack()
 
         self.model_combo = ctk.CTkComboBox(
@@ -64,6 +79,10 @@ class MainWindow(ctk.CTk):
         self.progress.pack(pady=10)
         self.progress.pack_forget()
 
+        self.status_label = ctk.CTkLabel(self, text="")
+
+        self.status_label.pack(pady=5)
+
         self.waveform_label = ctk.CTkLabel(self, text="")
 
         self.waveform_label.pack(padx=20, pady=20, fill="both", expand=True)
@@ -76,13 +95,19 @@ class MainWindow(ctk.CTk):
 
         if file_path:
             self.audio_path = file_path
-            self.lbl_file.configure(text=file_path)
+            self.lbl_file.configure(text=Path(file_path).name)
 
     def show_waveform(self):
 
         if not self.audio_path:
             messagebox.showwarning("Warning", "Select an audio file first.")
             return
+
+        duration = librosa.get_duration(path=self.audio_path)
+
+        estimated_time = max(1, int(duration / 120))
+
+        self.status_label.configure(text=f"Generating waveform... (~{estimated_time}s)")
 
         self.progress.pack(pady=10)
         self.progress.start()
@@ -93,13 +118,26 @@ class MainWindow(ctk.CTk):
 
     def generate_waveform(self):
 
+        start_time = time.time()
+
         try:
 
-            AudioService.plot_waveform(self.audio_path)
+            output_dir = self.get_output_dir()
+
+            AudioService.plot_waveform(self.audio_path, output_dir)
 
             image = ctk.CTkImage(Image.open("waveform.png"), size=(1000, 300))
 
+            elapsed = time.time() - start_time
+
             self.after(0, lambda: self.update_waveform(image))
+
+            self.after(
+                0,
+                lambda: self.status_label.configure(
+                    text=f"Waveform generated in {elapsed:.1f}s"
+                ),
+            )
 
         except Exception as error:
 
@@ -121,6 +159,22 @@ class MainWindow(ctk.CTk):
             messagebox.showwarning("Warning", "Select an audio file.")
             return
 
+        duration = librosa.get_duration(path=self.audio_path)
+
+        model = self.model_combo.get()
+
+        factors = {
+            "tiny": 0.15,
+            "base": 0.25,
+            "small": 0.5,
+            "medium": 1.0,
+            "large": 2.0,
+        }
+
+        estimate = int(duration * factors.get(model, 1))
+
+        self.status_label.configure(text=f"Transcribing... (~{estimate}s)")
+
         self.btn_transcribe.configure(state="disabled")
 
         self.progress.pack(pady=10)
@@ -132,6 +186,8 @@ class MainWindow(ctk.CTk):
 
     def transcribe(self):
 
+        start_time = time.time()
+
         try:
 
             model = self.model_combo.get()
@@ -139,15 +195,27 @@ class MainWindow(ctk.CTk):
 
             text = WhisperService.transcribe(self.audio_path, model, language)
 
-            with open("outputs/transcription.txt", "w", encoding="utf-8") as file:
+            output_dir = self.get_output_dir()
 
+            transcription_file = output_dir / "transcription.txt"
+
+            with open(transcription_file, "w", encoding="utf-8") as file:
                 file.write(text)
+
+            elapsed = time.time() - start_time
+
+            self.after(
+                0,
+                lambda: self.status_label.configure(
+                    text=f"Transcription completed in {elapsed:.1f}s"
+                ),
+            )
 
             self.after(
                 0,
                 lambda: messagebox.showinfo(
                     "Success",
-                    "Transcription completed.\n\nSaved in outputs/transcription.txt",
+                    f"Transcription completed in {elapsed:.1f} seconds.\n\nSaved in {transcription_file}",
                 ),
             )
 

@@ -2,14 +2,10 @@ import librosa
 import matplotlib.pyplot as plt
 
 
-import librosa
-import matplotlib.pyplot as plt
-
-
 class AudioService:
 
     @staticmethod
-    def plot_waveform(audio_path):
+    def plot_waveform(audio_path, output_dir):
 
         signal, sample_rate = librosa.load(audio_path, sr=None)
 
@@ -23,6 +19,8 @@ class AudioService:
 
         plt.tight_layout()
 
-        plt.savefig("outputs/waveform.png")
+        waveform_file = output_dir / "waveform.png"
+
+        plt.savefig(waveform_file)
 
         plt.close()
