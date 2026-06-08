@@ -138,11 +138,7 @@ class MainWindow(ctk.CTk):
 
             AudioService.plot_waveform(self.audio_path, output_dir)
 
-            image = ctk.CTkImage(Image.open("waveform.png"), size=(1000, 300))
-
             elapsed = time.time() - start_time
-
-            self.after(0, lambda: self.update_waveform(image))
 
             self.after(
                 0,
@@ -153,17 +149,11 @@ class MainWindow(ctk.CTk):
 
         except Exception as error:
 
-            self.after(0, lambda: messagebox.showerror("Error", str(error)))
+            self.after(0, lambda e=error: messagebox.showerror("Error", str(e)))
 
         finally:
 
             self.after(0, self.finish_progress)
-
-    def update_waveform(self, image):
-
-        self.waveform_label.configure(image=image, text="")
-
-        self.waveform_label.image = image
 
     def start_transcription(self):
 
@@ -239,7 +229,7 @@ class MainWindow(ctk.CTk):
 
         except Exception as error:
 
-            self.after(0, lambda: messagebox.showerror("Error", str(error)))
+            self.after(0, lambda e=error: messagebox.showerror("Error", str(e)))
 
         finally:
 
