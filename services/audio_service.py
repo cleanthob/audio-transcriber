@@ -2,6 +2,10 @@ import librosa
 import matplotlib.pyplot as plt
 
 
+import librosa
+import matplotlib.pyplot as plt
+
+
 class AudioService:
 
     @staticmethod
@@ -12,9 +16,13 @@ class AudioService:
         signal = signal[::100]
 
         plt.figure(figsize=(12, 4))
+
         plt.plot(signal)
+
+        plt.title("Audio Waveform")
 
         plt.tight_layout()
 
-        plt.savefig("waveform.png")
+        plt.savefig("outputs/waveform.png")
+
         plt.close()
