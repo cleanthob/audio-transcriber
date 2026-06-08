@@ -60,9 +60,6 @@ class MainWindow(ctk.CTk):
         self.progress.pack(pady=10)
         self.progress.pack_forget()
 
-        self.textbox = ctk.CTkTextbox(self, width=850, height=350)
-        self.textbox.pack(padx=20, pady=20, fill="both", expand=True)
-
     def select_audio(self):
 
         file_path = filedialog.askopenfilename(
@@ -89,11 +86,13 @@ class MainWindow(ctk.CTk):
 
         self.btn_transcribe.configure(state="disabled")
 
+        self.progress.pack(pady=10)
         self.progress.start()
 
-        thread = threading.Thread(target=self.transcribe)
+        self.update_idletasks()
 
-        thread.daemon = True
+        thread = threading.Thread(target=self.transcribe, daemon=True)
+
         thread.start()
 
     def transcribe(self):
@@ -141,7 +140,7 @@ if __name__ == "__main__":
 
     ctk.set_appearance_mode("dark")
 
-    ctk.set_default_color_theme("green")
+    ctk.set_default_color_theme("blue")
 
     app = MainWindow()
 
