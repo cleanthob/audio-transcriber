@@ -143,7 +143,7 @@ class MainWindow(ctk.CTk):
             self.after(
                 0,
                 lambda: self.status_label.configure(
-                    text=f"Waveform generated in {elapsed:.1f}s"
+                    text=f"Waveform generated in {self.format_estimate(elapsed)}"
                 ),
             )
 
@@ -215,7 +215,7 @@ class MainWindow(ctk.CTk):
             self.after(
                 0,
                 lambda: self.status_label.configure(
-                    text=f"Transcription completed in {self.format_time(elapsed)}"
+                    text=f"Transcription completed in {self.format_estimate(elapsed)}"
                 ),
             )
 
@@ -223,7 +223,7 @@ class MainWindow(ctk.CTk):
                 0,
                 lambda: messagebox.showinfo(
                     "Success",
-                    f"Transcription completed in {self.format_time(elapsed)}.\n\nSaved in {transcription_file}",
+                    f"Transcription completed in {self.format_estimate(elapsed)}.\n\nSaved in {transcription_file}",
                 ),
             )
 
