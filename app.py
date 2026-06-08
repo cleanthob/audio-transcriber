@@ -1,11 +1,10 @@
 import threading
+from tkinter import filedialog, messagebox
+
 import customtkinter as ctk
 
-from tkinter import filedialog
-from tkinter import messagebox
-
-from services.whisper_service import WhisperService
 from services.audio_service import AudioService
+from services.whisper_service import WhisperService
 
 
 class MainWindow(ctk.CTk):
@@ -14,7 +13,7 @@ class MainWindow(ctk.CTk):
         super().__init__()
 
         self.title("Audio Transcription Studio")
-        self.geometry("1000x700")
+        self.after(0, lambda: self.wm_state("zoomed"))
 
         self.audio_path = None
 
