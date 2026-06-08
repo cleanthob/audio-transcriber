@@ -2,7 +2,7 @@ import threading
 import time
 from pathlib import Path
 from tkinter import filedialog, messagebox
-
+import textwrap
 import customtkinter as ctk
 import librosa
 from PIL import Image
@@ -196,12 +196,16 @@ class MainWindow(ctk.CTk):
 
             text = WhisperService.transcribe(self.audio_path, model, language)
 
+            formatted_text = "\n\n".join(
+                textwrap.fill(paragraph, width=100) for paragraph in text.split("\n")
+            )
+
             output_dir = self.get_output_dir()
 
             transcription_file = output_dir / "transcription.txt"
 
             with open(transcription_file, "w", encoding="utf-8") as file:
-                file.write(text)
+                file.write(formatted_text)
 
             elapsed = time.time() - start_time
 
