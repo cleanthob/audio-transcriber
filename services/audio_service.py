@@ -9,16 +9,12 @@ class AudioService:
 
         signal, sample_rate = librosa.load(audio_path, sr=None)
 
+        signal = signal[::100]
+
         plt.figure(figsize=(12, 4))
-
         plt.plot(signal)
-
-        plt.title("Audio Waveform")
-
-        plt.xlabel("Samples")
-
-        plt.ylabel("Amplitude")
 
         plt.tight_layout()
 
-        plt.show()
+        plt.savefig("waveform.png")
+        plt.close()
